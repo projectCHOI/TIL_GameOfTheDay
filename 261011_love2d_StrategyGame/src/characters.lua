@@ -1,0 +1,23 @@
+return {
+ {name='Vulkan', portrait='Vulkan.png', korean='불칸', job='도끼전사', equipment='도끼(Axe)', element='격투', deployable=true, combatSkills={'axe_strike','rampage','wood_split','rage_axe','close_combat','final_gambit'},
+  ranks={{40,80,35,35,45,70},{65,105,60,60,70,95},{110,115,80,50,90,90}},
+  promotions={{skill='axe_strike',count=4},{skill='rage_axe',count=4}},
+  stats={40,80,35,35,45,70},
+  skills={'도끼치기','난동부리기','장작패기','분노의 도끼','인파이트','목숨걸기'}},
+ {name='Fulgrim', portrait='Fulgrim.png', korean='펄그림', job='창 전사', equipment='창(Spear)', element='노말', deployable=true,
+  combatSkills={'spear_thrust','spear_throw','triple_thrust','eagle_talon','brave_spear','reckless_thrust'},
+  ranks={{30,55,30,30,30,60},{55,75,50,40,40,80},{85,120,70,50,60,100}},
+  promotions={{skill='spear_thrust',count=3},{skill='eagle_talon',count=2}},
+  stats={30,55,30,30,30,60},
+  skills={'창 찌르기','창 던지기','삼단 찌르기','독수리 발톱','브레이브 스피어','이판사판 찌르기'}},
+ {name='Konrad', portrait='Konrad.png', korean='콘라드', job='궁수', equipment='활(Bow)', element='노말', deployable=true,
+  combatSkills={'aim','wind_burst','shotgun','steel_rain','gale','lockheed'},
+  ranks={{40,45,40,35,35,56},{63,60,55,50,50,71},{83,80,75,70,70,101}},
+  promotions={{skill='aim',count=3},{skill='shotgun',count=2}},
+  stats={40,45,40,35,35,56},
+  skills={'명중','바람 일으키기','산탄(Shotgun)','강철비','돌풍','록 히드(Lockheed)'}},
+ (require('src.character_data.angron')),
+ (require('src.character_data.mortarion')),
+ (require('src.character_data.magnus')),
+ (require('src.character_data.lorgar'))
+}
