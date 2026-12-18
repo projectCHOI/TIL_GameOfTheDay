@@ -7,6 +7,7 @@ local function get(name, kind, size)
     if cache[key] == nil then
         local path = "assets/" .. assert(files[name], name)
         if kind == "font" then
+            if not love.filesystem.getInfo(path,"file") then path="assets/fonts/font.ttf" end
             cache[key] = love.graphics.newFont(path, size)
         elseif not love.filesystem.getInfo(path, "file") then
             cache[key] = false
