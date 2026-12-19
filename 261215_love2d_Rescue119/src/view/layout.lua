@@ -11,7 +11,7 @@ local function pointer(s,x,y)
   return math.floor((x-32)/64)+8*math.floor((y-100)/64)+1
  end
  if x>=584 and x<928 and y>=493 and y<545 then
-  return s.result=="구조 완료" and "return" or s.result and "r" or "space"
+  return s.result=="구조 완료" and "return" or s.result and "r" or nil
  end
  if x>=584 and x<928 and y>=555 and y<605 then return x<756 and "z" or "r" end
 end
