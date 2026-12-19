@@ -9,7 +9,9 @@ local function tile(s,i,hover,t)
     local cell=s.map:sub(i,i)
     local danger=rules.danger(s,i)
     local dist=math.abs(i-s.pos)
-    local near=(dist==1 or dist==8) and not s.result
+    local follower=false
+    for _,pos in ipairs(s.line) do if pos==i then follower=true end end
+    local near=not s.leaving and (dist==1 or dist==8) and not s.result
     if cell=="#" then
         box("4976ac",-31,-31,62,62,13)
         box("92c8f4",-31,-31,62,54,13)
@@ -22,7 +24,19 @@ local function tile(s,i,hover,t)
     box(edge,-31,-31,62,62,12)
     box(danger and "ffd097" or cell=="E" and "85edbc" or near and "e5fff0" or "fff3d6",
         -28,-28,56,55,10)
-    if cell=="D" then
+    if s.boxes[i] then
+        box("995331",-24,-24,48,48,8)
+        box("ffbf70",-20,-20,40,40,5)
+        style.color("bf6c38")
+        g.setLineWidth(5)
+        g.line(-16,-16,16,16)
+        g.line(-16,16,16,-16)
+        art.star("ffe787",0,0,11)
+    elseif cell=="S" then
+        oval("754cb3",0,2,24,17)
+        oval("b897ed",0,-2,23,16)
+        art.star("ffec73",0,-3,15)
+    elseif cell=="D" then
         box("9f543a",-20,-25,40,50,8)
         box("ffae4d",-16,-21,32,43,6)
         box("ffda83",-11,-16,22,14,4)
@@ -44,7 +58,7 @@ local function tile(s,i,hover,t)
         g.pop()
     elseif cell=="+" then
         for x=-12,12,12 do oval("ba7543",x,0,3) end
-    elseif near then
+    elseif near and not follower then
         g.push()
         g.rotate(({[1]=0,[-1]=math.pi,[8]=math.pi/2,[-8]=-math.pi/2})[i-s.pos])
         style.color("138269")
@@ -57,11 +71,12 @@ local function tile(s,i,hover,t)
         if cell=="E" then g.translate(0,-10) g.scale(.69) end
         g.translate(0,math.sin(t*3)*1.4)
         art.actor(true,t)
-        if s.carry then
-            g.translate(17,10)
-            g.scale(.52)
-            art.actor(false,t+1)
-        end
+        g.pop()
+    elseif follower then
+        g.push()
+        oval("2b947c",0,0,25)
+        g.scale(.82)
+        art.actor(false,t+i)
         g.pop()
     end
     if danger then

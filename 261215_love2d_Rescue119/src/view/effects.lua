@@ -4,12 +4,12 @@ local burst
 
 function fx.clear() burst=nil end
 function fx.start(old,new,d)
-    local water=new.water<old.water
+    local foam=new.event=="foam" or new.event=="sprinkle"
     local saved=new.saved>old.saved
-    if not (water or saved or new.carry and not old.carry) then return end
-    local p=water and old.pos+d or new.pos
+    if not (foam or saved or new.event=="join" or new.event=="break") then return end
+    local p=saved and new.map:find("E") or old.pos+d
     burst={time=love.timer.getTime(),x=64+(p-1)%8*64,y=132+math.floor((p-1)/8)*64,
-        water=water,win=saved and new.saved==new.total}
+        foam=foam,win=saved and new.saved==new.total}
 end
 
 function fx.draw(now)
@@ -27,9 +27,9 @@ function fx.draw(now)
             x=48+i*137%480+12*math.sin(angle+u*6)
             y=110+(i*37%140)+330*u*u
         end
-        if b.water then
-            art.oval("149cea",x,y,6*(1-u))
-            art.oval("a4f6ff",x,y-1,4*(1-u))
+        if b.foam then
+            art.oval("bed7de",x,y,6*(1-u))
+            art.oval("ffffff",x,y-1,4*(1-u))
         else
             art.star(colors[i%4+1],x,y,10*(1-u*u))
         end
