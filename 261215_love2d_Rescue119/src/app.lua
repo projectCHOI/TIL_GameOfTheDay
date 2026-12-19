@@ -15,4 +15,5 @@ end
 
 app.keypressed = input.keypressed
 app.mousepressed = input.mousepressed
+app.update = session.update
 return app

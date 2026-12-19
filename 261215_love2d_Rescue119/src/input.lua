@@ -2,10 +2,10 @@ local levels = require("data.levels")
 local session = require("src.game.session")
 local layout = require("src.view.layout")
 local input = {}
-local dirs={up=-8,down=8,left=-1,right=1,w=-8,s=8,a=-1,d=1,space=0}
+local dirs={up=-8,down=8,left=-1,right=1,w=-8,s=8,a=-1,d=1}
 function input.keypressed(k)
     local s = session.state
-    if dirs[k] then session.act(dirs[k])
+    if dirs[k] and not s.leaving then session.act(dirs[k])
     elseif k == "z" then session.undo()
     elseif k == "r" then session.reset(s.level)
     elseif k == "return" and s.result == "구조 완료" then session.reset(s.level % #levels + 1)
