@@ -1,25 +1,33 @@
 local rules=require("src.game.rules")
 local function solve(i)
     local q={{rules.start(i),""}}
-    local seen={}
-    local j=1
-    while j<=#q do
-        local s,path=q[j][1],q[j][2]
-        j=j+1
-        if s.result=="구조 완료" then return path,s.used end
-        if not s.result then
+    local head=1
+    local best={}
+    while head<=#q do
+        local s,path=q[head][1],q[head][2]
+        q[head]=false
+        head=head+1
+        if s.score and s.score.total==1000 then return path,s.used,s.rescueUsed end
+        if not s.result and s.spread==0 and s.used<require("data.levels")[i].goal then
             local boxes={}
-            for p in pairs(s.boxes) do boxes[#boxes+1]=p end
+            for p,v in pairs(s.boxes) do boxes[#boxes+1]=p..v end
             table.sort(boxes)
-            local key=table.concat({s.map,s.pos,table.concat(s.line,","),table.concat(boxes,","),s.saved,s.used%math.max(1,s.interval)},"/")
-            if not seen[key] then
-                seen[key]=true
-                for _,a in ipairs({{"R",1},{"U",-8},{"L",-1},{"D",8},{"X",0}}) do
-                    local n=rules.step(s,a[2])
-                    if n then q[#q+1]={n,path..a[1]} end
+            local key=table.concat({s.map,s.pos,table.concat(s.line,","),table.concat(boxes,","),s.clock or 0},"/")
+            if (s.rescueUsed or s.used)<=require("data.levels")[i].rescueGoal and not best[key] then
+                best[key]=true
+                for _,a in ipairs({{"R",1},{"U",-8},{"L",-1},{"D",8}}) do
+                    local d=a[2]
+                    local use=s.map:sub(s.pos+d,s.pos+d):match("[FD]")
+                    local n=rules.step(s,d,use and "use")
+                    if n then q[#q+1]={n,path..(use and a[1]:lower() or a[1])} end
+                    if s.boxes[s.pos-d] then
+                        n=rules.step(s,d,"pull")
+                        if n then q[#q+1]={n,path.."!"..a[1]} end
+                    end
                 end
             end
         end
     end
+    return "no perfect route"
 end
 for i=1,5 do print(i,solve(i)) end
