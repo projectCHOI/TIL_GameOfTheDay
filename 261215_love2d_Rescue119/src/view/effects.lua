@@ -5,11 +5,11 @@ local burst
 function fx.clear() burst=nil end
 function fx.start(old,new,d)
     local foam=new.event=="foam" or new.event=="sprinkle"
-    local saved=new.saved>old.saved
+    local saved=new.score~=nil
     if not (foam or saved or new.event=="join" or new.event=="break") then return end
     local p=saved and new.map:find("E") or old.pos+d
     burst={time=love.timer.getTime(),x=64+(p-1)%8*64,y=132+math.floor((p-1)/8)*64,
-        foam=foam,win=saved and new.saved==new.total}
+        foam=foam,win=saved}
 end
 
 function fx.draw(now)
