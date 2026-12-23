@@ -10,8 +10,8 @@ local function tile(s,i,hover,t)
     local danger=rules.danger(s,i)
     local dist=math.abs(i-s.pos)
     local follower=false
-    for _,pos in ipairs(s.line) do if pos==i then follower=true end end
-    local near=not s.leaving and (dist==1 or dist==8) and not s.result
+    for j,pos in ipairs(s.line) do if pos==i then follower=s.animals[j] end end
+    local near=(dist==1 or dist==8) and not s.result
     if cell=="#" then
         box("4976ac",-31,-31,62,62,13)
         box("92c8f4",-31,-31,62,54,13)
@@ -22,9 +22,14 @@ local function tile(s,i,hover,t)
     end
     local edge=danger and "ea492e" or near and (hover==i and "00796e" or "28b794") or "e3ba8c"
     box(edge,-31,-31,62,62,12)
-    box(danger and "ffd097" or cell=="E" and "85edbc" or near and "e5fff0" or "fff3d6",
+    box(danger and "ffd097" or cell=="E" and (s.phase==3 and "85edbc" or "cad7e9") or cell=="~" and "b2ecff" or near and "e5fff0" or "fff3d6",
         -28,-28,56,55,10)
-    if s.boxes[i] then
+    if s.boxes[i]=="I" then
+        box("344960",-24,-24,48,48,9)
+        box("8fa8bc",-20,-20,40,40,6)
+        for x=-14,14,28 do for y=-14,14,28 do oval("d5f2ff",x,y,3) end end
+        box("4e6688",-12,-3,24,6,3)
+    elseif s.boxes[i] then
         box("995331",-24,-24,48,48,8)
         box("ffbf70",-20,-20,40,40,5)
         style.color("bf6c38")
@@ -54,7 +59,7 @@ local function tile(s,i,hover,t)
         oval("dfae8c",0,22,18,4)
         g.push()
         g.translate(0,1+1.7*math.sin(t*3+i))
-        art.actor(false,t+i)
+        art.actor(false,t+i,s.species[i])
         g.pop()
     elseif cell=="+" then
         for x=-12,12,12 do oval("ba7543",x,0,3) end
@@ -72,11 +77,16 @@ local function tile(s,i,hover,t)
         g.translate(0,math.sin(t*3)*1.4)
         art.actor(true,t)
         g.pop()
+        g.push()
+        g.rotate(({[1]=0,[-1]=math.pi,[8]=math.pi/2,[-8]=-math.pi/2})[s.face])
+        style.color("233653")
+        g.polygon("fill",30,0,22,-6,22,6)
+        g.pop()
     elseif follower then
         g.push()
         oval("2b947c",0,0,25)
         g.scale(.82)
-        art.actor(false,t+i)
+        art.actor(false,t+i,follower)
         g.pop()
     end
     if danger then
