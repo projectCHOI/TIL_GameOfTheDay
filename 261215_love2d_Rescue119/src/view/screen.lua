@@ -18,14 +18,12 @@ local function guide(s,msg,expires)
     if s.result=="구조 완료" then return "참 잘했어요!", "모두 안전하게 돌아왔어요!" end
     if s.result then return s.result,"되돌리기로 다시 도전해요!" end
     if msg and love.timer.getTime()<expires then return "잠깐만요!",msg end
-    if s.leaving then return "한 명씩 탈출 중","마지막 친구까지 지켜봐요." end
-    if s.waiting==0 then
-        return "이제 출구로!", "출구에 들어간 뒤 친구 수만큼\n행동력이 더 필요해요."
-    end
-    return "도와주세요!",levels[s.level].tip
+    if s.phase==3 then return "3차 작전 · 탈출","초록색 출구에 도착하면\n모두 함께 탈출해요!" end
+    if s.phase==2 then return "2차 작전 · 진압","남은 불을 모두 꺼요.\n느낌표 칸에는 불이 번져요." end
+    return "1차 작전 · 구조",levels[s.level].tip
 end
 
-local function draw(s,msg,expires)
+local function draw(s,msg,expires,session)
     local a,b,c=layout.scale()
     g.push()
     g.translate(b,c)
@@ -52,12 +50,13 @@ local function draw(s,msg,expires)
     box("f6fcff",568,21,376,596,28)
     box("ffe9af",584,38,164,85,20)
     label("남은 행동력",584,49,17,ink,164)
-    label(s.ap.." / "..l.ap,584,75,25,ink,164)
+    label(s.phase==1 and s.ap.." / "..l.ap or "무제한",584,75,25,ink,164)
     box("ffe1d4",758,38,170,85,20)
     label("다음 화재 확산",758,49,17,ink,170)
-    local fire=s.interval>0 and s.map:find("F") and (s.interval-s.used%s.interval).."회 후" or "없음"
+    local fire=s.clock and s.clock.."회 후" or s.phase==1 and "멈춤" or "없음"
     label(fire,758,75,24,"a13524",170)
-    for i,v in ipairs({{"대기",s.waiting},{"동행",#s.line},{"탈출",s.saved}}) do
+    local _,fires=s.map:gsub("F","")
+    for i,v in ipairs({{"구조",s.total-s.waiting.."/"..s.total},{"불",fires},{"행동",s.used}}) do
         local x=584+(i-1)*116
         box("cdf5df",x,136,111,48,16)
         label(v[1].."  "..v[2],x,149,18,ink,111)
@@ -71,22 +70,37 @@ local function draw(s,msg,expires)
     local head,tip=guide(s,msg,expires)
     label(head,654,216,21,"63389a")
     label(tip,588,263,18,ink,336)
-    label("이동 · 친구 만나기 · 상자 밀기",591,351,17)
-    label("각 1회",858,351,17)
-    label("소화기 사용 · 문 부수기",591,385,17)
-    label("각 1회",858,385,17)
-    box("ffe3d4",584,420,344,48,16)
-    local hint=s.interval>0 and "!  다음에 불이 번질 칸" or "불과 문 앞에서는 제자리에 서요"
-    label(hint,584,433,17,"a13524",344)
-    if s.result then
-        local win=s.result=="구조 완료"
-        local action=win and (s.level==#levels and "처음부터   Enter" or "다음 단계   Enter") or "다시 도전   R"
-        button(584,493,344,action,win and "return" or "r",hover,true)
-    else
-        label("목표   친구 "..s.total.."명과 함께 탈출하기",584,504,19,"146d5c",344)
+    label("Space     불 끄기 / 문 부수기",599,354,17)
+    label("Space + 방향키     상자 당기기",599,389,17)
+    box("d7f5ea",584,422,344,49,15)
+    label("바로 뒤 친구 쪽으로 이동하면 반전!",584,437,16,"146d5c",344)
+    if s.score then
+        box("f6fcff",580,34,352,448,21)
+        label("작전 성공!",584,52,26,ink,344)
+        for i=1,3 do art.star(i<=s.score.stars and "ffae11" or "c6d7e3",644+56*i,120,26) end
+        label(s.score.total.." 점",584,154,34,"63389a",344)
+        local rows={{"구조 · 진압 · 탈출",600},{"구조 효율  /  "..s.rescueUsed.."회",s.score.rescue},
+            {"화재 확산  /  "..s.spread.."칸",s.score.fire},{"전체 행동  /  "..s.used.."회",s.score.actions}}
+        for j,row in ipairs(rows) do
+            label(row[1],610,181+j*43,18)
+            label("+"..row[2],832,181+j*43,18,"146d5c",78)
+        end
+        box("ffe9af",595,403,322,54,17)
+        label("최고 기록   "..session.best[s.level].."점",595,419,18,ink,322)
     end
+    local action=s.score and (s.level==#levels and "첫 단계" or "다음 단계") or s.result and "다시 도전" or "일시정지"
+    button(584,493,344,action.."    Enter","return",hover,true)
     button(584,555,166,"되돌리기  Z","z",hover)
     button(762,555,166,"다시 시작  R","r",hover)
+    label("열린 단계   1 ~ "..session.unlocked.."    /    전체 "..#levels.."단계",568,631,16,ink,376)
+    if session.paused then
+        g.setColor(.08,.14,.28,.7)
+        g.rectangle("fill",0,0,960,660)
+        box(white,290,224,380,190,28)
+        label("잠시 쉬는 중",290,259,27,ink,380)
+        label("Enter를 누르면 계속해요",290,328,19,ink,380)
+        button(584,493,344,"계속하기    Enter","return",hover,true)
+    end
     g.pop()
 end
 return {draw=draw}
