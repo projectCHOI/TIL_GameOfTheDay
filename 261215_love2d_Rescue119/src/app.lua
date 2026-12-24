@@ -5,15 +5,17 @@ local screen = require("src.view.screen")
 local app = {}
 
 function app.load()
-    session.reset(1)
+    love.keyboard.setKeyRepeat(false)
+    session.load()
     assets.play("music", true)
 end
 
 function app.draw()
-    screen.draw(session.state, session.message, session.expires)
+    screen.draw(session.state, session.message, session.expires,session)
 end
 
 app.keypressed = input.keypressed
 app.mousepressed = input.mousepressed
-app.update = session.update
+app.keyreleased = input.keyreleased
+function app.focus(focused) if not focused then input.cancel() end end
 return app
