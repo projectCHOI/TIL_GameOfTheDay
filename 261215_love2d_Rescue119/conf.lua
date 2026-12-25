@@ -1,4 +1,5 @@
 function love.conf(t)
+ t.identity="Rescue119"
  t.window.title="119 꼬마 구조대"
  t.window.msaa=4
  t.window.width=960
