@@ -1,7 +1,8 @@
 local app = require("src.app")
 
 love.load = app.load
-love.update = app.update
+love.keyreleased = app.keyreleased
+love.focus = app.focus
 love.draw = app.draw
 love.keypressed = app.keypressed
 love.mousepressed = app.mousepressed
