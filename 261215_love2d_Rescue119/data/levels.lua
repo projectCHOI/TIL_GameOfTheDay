@@ -1,49 +1,12 @@
--- E 출구, C 친구, D 문, F 불, + 가연성, B 나무, I 철제, S 발판
--- interval은 확산 주기입니다. 0이면 자연 확산이 없습니다.
-return {
- {name="첫 출동",ap=12,rescueGoal=9,goal=18,interval=0,tip="토끼 칸으로 가면 친구가 따라와요.\n함께 초록색 출구로 돌아와요.",
- "########",
- "#...#..#",
- "#...#..#",
- "##.##.C#",
- "#......#",
- "#..##..#",
- "#E.#...#",
- "########"},
- {name="닫힌 문",ap=17,rescueGoal=13,goal=25,interval=0,tip="불과 문 쪽으로 방향키를 누르고\nSpace로 없애요.",
- "########",
- "#...#.C#",
- "#...#..#",
- "#..##D##",
- "#..F...#",
- "#..#####",
- "#E.....#",
- "########"},
- {name="별 발판",ap=19,rescueGoal=15,goal=27,interval=0,tip="상자를 별 발판으로 밀어 봐요.\n스프링클러가 불을 모두 꺼요.",
- "########",
- "#....C.#",
- "#..##..#",
- "#C....##",
- "###F####",
- "#..BS..#",
- "#E.....#",
- "########"},
- {name="불길의 끝",ap=25,rescueGoal=21,goal=34,interval=4,tip="느낌표 칸에는 불이 번져요.\n줄 맨 뒤의 친구도 살펴요.",
- "########",
- "#F+++C.#",
- "#####..#",
- "#C..#..#",
- "#..##D##",
- "#.++++.#",
- "#E..#F.#",
- "########"},
- {name="마지막 순찰",ap=32,rescueGoal=26,goal=42,interval=5,tip="불을 먼저 끌까요?\n세 친구와 함께 돌아와요.",
- "########",
- "#F++++C#",
- "#..###.#",
- "#C.#...#",
- "##D#F###",
- "#.+++IC#",
- "#E..S..#",
- "########"}
-}
+local validate=require("src.game.validate")
+local levels={}
+for chapter,c in ipairs(require("data.chapters")) do
+    for number=1,c.count do
+        local id=("%s.stage_%03d"):format(c.folder,number)
+        local l=require("data.levels."..id)
+        l.id,l.chapter,l.region,l.number=id,chapter,c.name,number
+        l.width,l.height=validate(l)
+        levels[#levels+1]=l
+    end
+end
+return levels
