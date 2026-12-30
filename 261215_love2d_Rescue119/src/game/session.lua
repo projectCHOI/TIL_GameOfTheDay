@@ -2,22 +2,11 @@ local fx=require("src.view.effects")
 local rules=require("src.game.rules")
 local assets=require("src.core.assets")
 local session={unlocked=1,best={}}
-local history={}
-local function save()
-    local entries={}
-    for i=1,#require("data.levels") do entries[i]=session.best[i] or 0 end
-    love.filesystem.write("rescue119-v05.txt",table.concat(entries,","))
-end
+local progress=require("src.core.progress")
+local history,future={},{}
 function session.load()
-    local file=love.filesystem.read("rescue119-v05.txt") or ""
-    local i=1
-    for value in file:gmatch("%d+") do
-        if i>#require("data.levels") or tonumber(value)<600 or tonumber(value)>1000 then break end
-        session.best[i]=tonumber(value)
-        i=i+1
-    end
-    session.unlocked=math.min(i,#require("data.levels"))
-    session.reset(1)
+    session.best,session.unlocked=progress.read()
+    session.reset(session.unlocked)
 end
 function session.hint(text)
     session.message=text
@@ -25,14 +14,24 @@ function session.hint(text)
 end
 function session.reset(i)
     if i>session.unlocked then return session.hint("먼저 앞 단계를 완료해요.") end
-    history={}
+    history,future={},{}
+    session.cursor=nil
     fx.clear()
     session.state=rules.start(i)
     session.message=nil
     session.paused=false
 end
 function session.undo()
-    session.state=table.remove(history) or session.state
+    if #history==0 then return end
+    future[#future+1]=session.state
+    session.state=table.remove(history)
+    session.message=nil
+    fx.clear()
+end
+function session.redo()
+    if #future==0 then return end
+    history[#history+1]=session.state
+    session.state=table.remove(future)
     session.message=nil
     fx.clear()
 end
@@ -44,6 +43,7 @@ function session.act(d,mode)
         if mode~="pull" then old.face=d end
         return session.hint(why)
     end
+    future={}
     history[#history+1]=old
     session.state=s
     session.message=nil
@@ -52,7 +52,7 @@ function session.act(d,mode)
     if s.score then
         session.best[s.level]=math.max(session.best[s.level] or 0,s.score.total)
         session.unlocked=math.max(session.unlocked,math.min(s.level+1,#require("data.levels")))
-        save()
+        session.saveFailed=not progress.write(session.best)
     end
 end
 return session

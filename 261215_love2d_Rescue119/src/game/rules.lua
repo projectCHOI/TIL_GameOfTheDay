@@ -5,16 +5,16 @@ local score=require("src.game.score")
 local rules={danger=fire.danger}
 function rules.start(i)
     local l=levels[i]
-    local map=table.concat(l)
-    assert(#map==64)
+    local map=table.concat(l.map)
+
     local boxes,species,total={},{},0
     for p,t in map:gmatch("()([BI])") do boxes[p]=t end
     for p in map:gmatch("()C") do
         species[p]=(total+i-1)%5+1
         total=total+1
     end
-    return {level=i,map=map:gsub("[BI]","."),boxes=boxes,species=species,
-        pos=map:find("E"),face=-8,line={},animals={},phase=1,
+    return {w=l.width,h=l.height,level=i,map=map:gsub("[BI]","."),boxes=boxes,species=species,
+        pos=map:find("E"),face=-l.width,line={},animals={},phase=1,
         total=total,waiting=total,ap=l.ap,used=0,spread=0,interval=l.interval}
 end
 local function copy(t)
@@ -23,7 +23,7 @@ local function copy(t)
     return n
 end
 function rules.step(old,d,mode)
-    if old.result or (d~=1 and d~=-1 and d~=8 and d~=-8) then return end
+    if old.result or (d~=1 and d~=-1 and math.abs(d)~=old.w) then return end
     local s=copy(old)
     s.line,s.boxes,s.animals=copy(old.line),copy(old.boxes),copy(old.animals)
     s.face=d
