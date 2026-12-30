@@ -1,3 +1,5 @@
+local selectView=require("src.view.select")
+local rules=require("src.game.rules")
 local g = love.graphics
 local levels = require("data.levels")
 local layout = require("src.view.layout")
@@ -35,16 +37,18 @@ local function draw(s,msg,expires,session)
         oval("e7f9ff",x,45,66,22)
         oval("e7f9ff",x+15,30,32)
     end
+    if session.cursor then selectView.draw(session) g.pop() return end
     local hover=layout.pointer(s,love.mouse.getPosition())
     box("ef4842",32,22,82,45,18)
     label("119",32,27,29,white,82)
     label("꼬마 구조대",127,24,32)
     art.star("ffb41f",311,44,15)
     local l=levels[s.level]
-    box(white,348,24,195,40,20)
-    label(s.level.."단계   "..l.name,348,34,17,ink,195)
+    box(hover=="m" and "ffda73" or white,340,10,210,65,19)
+    label(l.region.." "..l.number.."    /    선택 M",340,18,14,"456084",210)
+    label(l.name,340,40,19,ink,210)
     board.draw(s,hover)
-    label("방향키 또는 옆 칸 클릭    /    숫자 1~5로 단계 선택",26,631,16,ink,524)
+    label("방향키 · 옆 칸 클릭     /     Z 되돌리기     Y 다시 실행",26,631,16,ink,524)
 
     box("86bedf",568,27,376,596,28)
     box("f6fcff",568,21,376,596,28)
@@ -73,7 +77,22 @@ local function draw(s,msg,expires,session)
     label("Space     불 끄기 / 문 부수기",599,354,17)
     label("Space + 방향키     상자 당기기",599,389,17)
     box("d7f5ea",584,422,344,49,15)
-    label("바로 뒤 친구 쪽으로 이동하면 반전!",584,437,16,"146d5c",344)
+    local p=s.pos+s.face
+    local t=s.map:sub(p,p)
+    local hint="바로 뒤 친구 쪽을 눌러 대열 반전"
+    if t=="F" then hint="Space로 눈앞의 불을 꺼요"
+    elseif t=="D" then hint="Space로 눈앞의 문을 부숴요"
+    elseif s.boxes[p] then hint="상자 쪽으로 한 걸음 밀어 봐요"
+    elseif s.phase==1 and s.ap<=2 then hint="행동력이 "..s.ap.."회 남았어요!"
+    elseif s.clock==1 then hint="다음 행동 뒤에 불이 번져요!" end
+    if type(hover)=="number" and (math.abs(hover-s.pos)==1 or math.abs(hover-s.pos)==s.w) and not s.result then
+        local d=hover-s.pos
+        local nextState,why=rules.step(s,d,s.map:sub(hover,hover):match("[FD]") and "use")
+        if not nextState then hint=why or hint
+        elseif nextState.result and not nextState.score then hint="주의  ·  "..nextState.result
+        else hint=({move="한 칸 이동",join="친구 구출",push="상자 밀기",reverse="대열 반전",foam="화재 진압",["break"]="문 부수기",sprinkle="스프링클러 작동"})[nextState.event] or hint end
+    end
+    label(hint,584,437,16,"146d5c",344)
     if s.score then
         box("f6fcff",580,34,352,448,21)
         label("작전 성공!",584,52,26,ink,344)
@@ -92,7 +111,7 @@ local function draw(s,msg,expires,session)
     button(584,493,344,action.."    Enter","return",hover,true)
     button(584,555,166,"되돌리기  Z","z",hover)
     button(762,555,166,"다시 시작  R","r",hover)
-    label("열린 단계   1 ~ "..session.unlocked.."    /    전체 "..#levels.."단계",568,631,16,ink,376)
+    label(session.saveFailed and "기록을 저장하지 못했어요" or "열린 작전   "..session.unlocked.." / "..#levels.."     ·     M 선택",568,631,16,ink,376)
     if session.paused then
         g.setColor(.08,.14,.28,.7)
         g.rectangle("fill",0,0,960,660)
