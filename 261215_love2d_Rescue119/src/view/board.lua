@@ -1,3 +1,4 @@
+local layout=require("src.view.layout")
 local g = love.graphics
 local art = require("src.view.art")
 local rules = require("src.game.rules")
@@ -11,7 +12,7 @@ local function tile(s,i,hover,t)
     local dist=math.abs(i-s.pos)
     local follower=false
     for j,pos in ipairs(s.line) do if pos==i then follower=s.animals[j] end end
-    local near=(dist==1 or dist==8) and not s.result
+    local near=(dist==1 or dist==s.w) and not s.result
     if cell=="#" then
         box("4976ac",-31,-31,62,62,13)
         box("92c8f4",-31,-31,62,54,13)
@@ -20,7 +21,7 @@ local function tile(s,i,hover,t)
         oval("78b3e6",5,13,3,2)
         return
     end
-    local edge=danger and "ea492e" or near and (hover==i and "00796e" or "28b794") or "e3ba8c"
+    local edge=danger and (s.clock==1 and "ce223b" or "ff9038") or near and (hover==i and "00796e" or "28b794") or "e3ba8c"
     box(edge,-31,-31,62,62,12)
     box(danger and "ffd097" or cell=="E" and (s.phase==3 and "85edbc" or "cad7e9") or cell=="~" and "b2ecff" or near and "e5fff0" or "fff3d6",
         -28,-28,56,55,10)
@@ -65,7 +66,7 @@ local function tile(s,i,hover,t)
         for x=-12,12,12 do oval("ba7543",x,0,3) end
     elseif near and not follower then
         g.push()
-        g.rotate(({[1]=0,[-1]=math.pi,[8]=math.pi/2,[-8]=-math.pi/2})[i-s.pos])
+        g.rotate(({[1]=0,[-1]=math.pi,[s.w]=math.pi/2,[-s.w]=-math.pi/2})[i-s.pos])
         style.color("138269")
         g.setLineWidth(4)
         g.line(-4,-7,4,0,-4,7)
@@ -78,7 +79,7 @@ local function tile(s,i,hover,t)
         art.actor(true,t)
         g.pop()
         g.push()
-        g.rotate(({[1]=0,[-1]=math.pi,[8]=math.pi/2,[-8]=-math.pi/2})[s.face])
+        g.rotate(({[1]=0,[-1]=math.pi,[s.w]=math.pi/2,[-s.w]=-math.pi/2})[s.face])
         style.color("233653")
         g.polygon("fill",30,0,22,-6,22,6)
         g.pop()
@@ -90,7 +91,7 @@ local function tile(s,i,hover,t)
         g.pop()
     end
     if danger then
-        oval("d53620",20,-20,12)
+        oval(s.clock==1 and "d53620" or "b85c12",20,-20,12)
         label("!",8,-31,19,"ffffff",24)
     end
 end
@@ -99,9 +100,13 @@ local function draw(s,hover)
     local t=love.timer.getTime()
     box("345884",24,94,528,530,23)
     box("558bc0",24,90,528,528,23)
-    for i=1,64 do
+    local l,top,size=layout.grid(s)
+    box("345884",l-5,top-5,s.w*size+10,s.h*size+10,14)
+    for i=1,#s.map do
         g.push()
-        g.translate(64+(i-1)%8*64,132+math.floor((i-1)/8)*64)
+        local x,y=layout.center(s,i)
+        g.translate(x,y)
+        g.scale(size/64)
         tile(s,i,hover,t)
         g.pop()
     end

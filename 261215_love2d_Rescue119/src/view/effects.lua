@@ -1,4 +1,5 @@
 local art = require("src.view.art")
+local layout=require("src.view.layout")
 local fx = {}
 local burst
 
@@ -8,7 +9,8 @@ function fx.start(old,new,d)
     local saved=new.score~=nil
     if not (foam or saved or new.event=="join" or new.event=="break") then return end
     local p=saved and new.map:find("E") or old.pos+d
-    burst={time=love.timer.getTime(),x=64+(p-1)%8*64,y=132+math.floor((p-1)/8)*64,
+    local x,y=layout.center(new,p)
+    burst={time=love.timer.getTime(),x=x,y=y,
         foam=foam,win=saved}
 end
 
