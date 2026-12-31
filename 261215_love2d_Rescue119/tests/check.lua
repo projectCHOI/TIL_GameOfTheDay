@@ -1,19 +1,46 @@
 local R=require("src.game.rules")
-local paths={
- "RUURRRRULDLLLLDD","RUUrRRRuUURULDDDLLLLDD",
- "RURUURRUUDDLLLLRDDLLD","UUURDDRRRudUUUULLLlRRDDDDLLLLD",
- "RRRRRULLuUURRUULLLLlLDDRdDDLD"
-}
-local dirs={R=1,L=-1,U=-8,D=8}
+local levels=require("data.levels")
+local paths=require("tests.routes")
+local validate=require("src.game.validate")
+assert(#levels==#paths)
 for i,path in ipairs(paths) do
     local s=R.start(i)
-    for a in path:gmatch(".") do
-        s=assert(R.step(s,dirs[a:upper()],a:lower()==a and "use"))
+    local dirs={U=-s.w,D=s.w,L=-1,R=1}
+    for pull,k in path:gmatch("(!?)(%a)") do
+        s=assert(R.step(s,dirs[k:upper()],pull=="!" and "pull" or k==k:lower() and "use"))
+        local seen={[s.pos]=true}
+        for _,p in ipairs(s.line) do
+            assert(not seen[p] and not s.boxes[p])
+            seen[p]=true
+        end
     end
-    assert(s.score.total==1000)
-    print(i,s.used,s.rescueUsed,s.score.total)
+    assert(s.score and s.score.total==1000,levels[i].id)
 end
-local s=R.start(5)
+
+local function sample(w,h)
+    local l={ap=10,rescueGoal=6,goal=12,interval=4,map={},name="test",tip=""}
+    local edge=string.rep("#",w)
+    l.map[1]=edge
+    for y=2,h-1 do l.map[y]="#"..string.rep(".",w-2).."#" end
+    l.map[2]="#EC"..string.rep(".",w-4).."#"
+    l.map[h]=edge
+    l.width,l.height=validate(l)
+    return l
+end
+for _,size in ipairs({{5,5},{5,16},{16,5},{16,16}}) do
+    local l=sample(size[1],size[2])
+    levels[16]=l
+    local s=R.start(16)
+    assert(not R.step(s,-s.w))
+    assert(R.step(s,s.w).pos==s.pos+s.w)
+    s.ap=1
+    assert(R.step(s,1).phase==3)
+    assert(R.step(s,s.w).result)
+    l.map[1]="wrong"
+    assert(not pcall(validate,l))
+    levels[16]=nil
+end
+local s=R.start(14)
 s.map=string.rep(".",64)
 s.pos=20
 s.line={28,36,35}
@@ -29,36 +56,21 @@ assert(n.animals[1]==3 and n.animals[2]==2 and n.animals[3]==4)
 assert(s.line[1]==28)
 put(36,"+")
 assert(R.step(s,8).result=="친구가 위험해요!")
-s.boxes[36]="I"
-assert(not R.step(s,1).result)
-s.boxes[36]=nil
 put(36,".")
 s.boxes[45]="B"
+s.boxes[43]="I"
+put(43,"+")
 put(46,"+")
 n=R.step(s,8)
-assert(n.spread==1 and not n.boxes[45] and n.map:sub(46,46)=="+")
+assert(n.spread==1 and not n.boxes[45] and n.map:sub(46,46)=="+" and n.boxes[43]=="I")
 put(35,"+")
 put(34,"F")
 assert(R.step(s,8).result=="소방관이 위험해요!")
-s=R.start(4)
-s.pos=19
-s.waiting=1
+s=R.start(5)
+s.pos=s.map:find("C")-1
 s.ap=1
-put(20,"C")
 n=R.step(s,1)
 assert(n.phase==2 and n.ap==0 and n.clock==3 and not n.result)
 s.ap=20
 assert(R.step(s,1).clock==10)
-s=R.start(3)
-s.pos=43
-n=assert(R.step(s,-1,"pull"))
-assert(n.boxes[43] and n.pos==42)
-assert(not R.step(s,1).map:find("F"))
-s=R.start(2)
-s.pos=35
-assert(not R.step(s,1))
-n=R.step(s,1,"use")
-assert(n.map:sub(36,36)=="~" and n.pos==35)
-assert(require("src.game.score")({level=1,used=21,rescueUsed=11,spread=1}).total==920)
-print("OK")
-return paths
+print("15 routes, map limits and rule checks passed")
