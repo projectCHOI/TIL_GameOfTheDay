@@ -15,6 +15,7 @@ end
 local function pointer(s,x,y)
     local a,b,c=scale()
     x,y=(x-b)/a,(y-c)/a
+    if x>=584 and x<928 and y>=422 and y<=471 then return "h" end
     local left,top,size=grid(s)
     local col,row=math.floor((x-left)/size),math.floor((y-top)/size)
     if col>=0 and col<s.w and row>=0 and row<s.h then return row*s.w+col+1 end
