@@ -32,7 +32,7 @@ local function face(y,t)
 end
 
 -- 곰 소방관과 토끼 친구. PNG가 있으면 해당 그림을 우선 사용합니다.
-function art.actor(hero,t,kind)
+function art.actor(hero,t,kind,look,stride)
     local sprite=(hero or not kind or kind==1) and assets.image(hero and "firefighter" or "citizen")
     if sprite then
         local w,h=sprite:getDimensions()
@@ -40,13 +40,15 @@ function art.actor(hero,t,kind)
         g.draw(sprite,0,0,0,46/math.max(w,h),46/math.max(w,h),w/2,h/2)
         return
     end
+    look=look or 0
+    stride=stride or 0
     kind=kind or 1
     local coat=hero and "f34c42" or ({"9562d7","269896","4578d3","ef749e","29926a"})[kind]
     local fur=hero and "f4b466" or ({"ffffff","ffbe79","edb688","ffdc50","ffffff"})[kind]
     for _,d in ipairs({-1,1}) do
-        oval(ink,7*d,21,6,4)
-        oval(coat,14*d,13,5,6)
-        oval(fur,16*d,15,4)
+        oval(ink,7*d+stride*d*2,21+stride*d*3,6,4)
+        oval(coat,14*d,13-stride*d*3,5,6)
+        oval(fur,16*d,15-stride*d*3,4)
         if not hero and kind==2 then
             color(fur)
             g.polygon("fill",d*18,-5,d*16,-23,d*3,-12)
@@ -81,7 +83,17 @@ function art.actor(hero,t,kind)
     if not hero and kind==5 then
         for _,d in ipairs({-1,1}) do oval("8592af",d*7,0,5,6) end
     end
+    if hero and look==2 then
+        box("a35935",-13,-5,26,11,6)
+        box("f5cc50",-8,7,16,14,4)
+        box("385174",-6,8,12,12,4)
+        box("b1e3ec",-3,8,6,11,2)
+        return
+    end
+    g.push()
+    g.translate(look*4,0)
     face(0,t)
+    g.pop()
     if kind==4 and not hero then oval("f48629",0,4,5,3) end
 end
 
